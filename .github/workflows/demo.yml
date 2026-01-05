@@ -1,0 +1,55 @@
+name: Demo CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build
+        run: |
+          echo "Building..."
+          sleep 5
+          echo "Build complete"
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Unit Tests
+        run: |
+          echo "Running unit tests..."
+          sleep 8
+          echo "Unit tests passed"
+
+      - name: Run Integration Tests
+        run: |
+          echo "Running integration tests..."
+          sleep 5
+          echo "Integration tests passed"
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: |
+          echo "Deploying..."
+          sleep 3
+          echo "Deployed successfully"
+
