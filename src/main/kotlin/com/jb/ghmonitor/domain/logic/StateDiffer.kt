@@ -28,7 +28,15 @@ class StateDiffer {
                 if (newRun.status == GitHubStatus.QUEUED) {
                     events.add(RunQueued(newRun, newRun.createdAt))
                 } else if (newRun.status == GitHubStatus.IN_PROGRESS) {
-                    val startTime = newRun.runStartedAt ?: newRun.updatedAt
+                    val earliestJobStart = newRun.jobs.mapNotNull { it.startedAt }.minOrNull()
+                    val rawStartTime = newRun.runStartedAt ?: earliestJobStart ?: newRun.updatedAt
+
+                    val startTime = if (earliestJobStart != null && rawStartTime > earliestJobStart) {
+                        earliestJobStart
+                    } else {
+                        rawStartTime
+                    }
+
                     events.add(RunStarted(newRun, startTime))
                 } else if (newRun.status == GitHubStatus.COMPLETED) {
                     events.add(RunCompleted(newRun, newRun.updatedAt))
@@ -42,7 +50,16 @@ class StateDiffer {
                 if (oldRun.status != newRun.status) {
                     if (isPreStartState(oldRun.status) &&
                         (newRun.status == GitHubStatus.IN_PROGRESS || newRun.status == GitHubStatus.COMPLETED)) {
-                        val startTime = newRun.runStartedAt ?: newRun.updatedAt
+
+                        val earliestJobStart = newRun.jobs.mapNotNull { it.startedAt }.minOrNull()
+                        val rawStartTime = newRun.runStartedAt ?: earliestJobStart ?: newRun.updatedAt
+
+                        val startTime = if (earliestJobStart != null && rawStartTime > earliestJobStart) {
+                            earliestJobStart
+                        } else {
+                            rawStartTime
+                        }
+
                         events.add(RunStarted(newRun, startTime))
                     }
 
@@ -59,10 +76,25 @@ class StateDiffer {
             }
         }
 
-        return events.sortedBy { it.timestamp }
+        return events.sortedWith(
+            compareBy<MonitorEvent> { it.timestamp }
+                .thenBy { getEventPriority(it) }
+        )
     }
 
-    private fun isPreStartState(status: GitHubStatus): Boolean {
+    private fun getEventPriority(event: MonitorEvent): Int {
+        return when (event) {
+            is RunQueued -> 0
+            is RunStarted -> 1
+            is JobStarted -> 2
+            is StepStarted -> 3
+            is StepCompleted -> 4
+            is JobCompleted -> 5
+            is RunCompleted -> 6
+        }
+    }
+
+    fun isPreStartState(status: GitHubStatus): Boolean {
         return status == GitHubStatus.QUEUED ||
                status == GitHubStatus.REQUESTED ||
                status == GitHubStatus.PENDING ||
