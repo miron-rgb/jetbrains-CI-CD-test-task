@@ -34,16 +34,16 @@ object OutputFormatter {
                 "$time $status ${BOLD}Workflow Completed:$RESET ${event.run.name} ${formatBranch(event.run)}"
             }
             is JobStarted -> {
-                "$time $status   Job: ${event.job.name}"
+                "$time $status   Job: ${event.job.name} ${formatBranch(event.run)}"
             }
             is JobCompleted -> {
-                "$time $status   Job: ${event.job.name}"
+                "$time $status   Job: ${event.job.name} ${formatBranch(event.run)}"
             }
             is StepStarted -> {
-                "$time $status     Step: ${event.step.name}"
+                "$time $status     Step: ${event.step.name} ${formatBranch(event.run)}"
             }
             is StepCompleted -> {
-                "$time $status     Step: ${event.step.name}"
+                "$time $status     Step: ${event.step.name} ${formatBranch(event.run)}"
             }
         }
     }
