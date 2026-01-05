@@ -15,3 +15,7 @@ Thumbs.db
 # Local state (our tool stores state here, not in repo)
 .gh-monitor/
 
+# Logs
+*.json
+*.txt
+

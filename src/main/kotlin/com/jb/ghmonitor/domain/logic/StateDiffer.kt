@@ -40,12 +40,13 @@ class StateDiffer {
 
             } else {
                 if (oldRun.status != newRun.status) {
-                    if (newRun.status == GitHubStatus.IN_PROGRESS) {
-                        if (isPreStartState(oldRun.status)) {
-                            val startTime = newRun.runStartedAt ?: newRun.updatedAt
-                            events.add(RunStarted(newRun, startTime))
-                        }
-                    } else if (newRun.status == GitHubStatus.COMPLETED) {
+                    if (isPreStartState(oldRun.status) &&
+                        (newRun.status == GitHubStatus.IN_PROGRESS || newRun.status == GitHubStatus.COMPLETED)) {
+                        val startTime = newRun.runStartedAt ?: newRun.updatedAt
+                        events.add(RunStarted(newRun, startTime))
+                    }
+
+                    if (newRun.status == GitHubStatus.COMPLETED) {
                         events.add(RunCompleted(newRun, newRun.updatedAt))
                     }
                 }

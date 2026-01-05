@@ -36,25 +36,22 @@ class FileSystemStateRepository(
 
     override suspend fun loadState(repoKey: String): Map<Long, WorkflowRun> {
         val file = getFile(repoKey)
-        println("Checking state file: ${file.absolutePathString()}")
 
         if (!file.exists()) {
-            println("State file not found. Starting fresh.")
             return emptyMap()
         }
 
         return try {
             val content = file.readText()
             if (content.isBlank()) {
-                println("State file is empty.")
                 return emptyMap()
             }
 
             val storedState = json.decodeFromString<StoredState>(content)
-            println("Successfully loaded state for ${storedState.runs.size} runs.")
+            println("[INFO] Loaded state: ${storedState.runs.size} runs monitored.")
             storedState.runs.mapValues { it.value.toDomain() }
         } catch (e: Exception) {
-            System.err.println("Warning: Failed to load state from ${file.absolutePathString()}: ${e.message}")
+            System.err.println("[WARNING] Failed to load state from ${file.fileName}: ${e.message}. Starting fresh.")
             emptyMap()
         }
     }

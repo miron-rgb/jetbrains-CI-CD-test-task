@@ -215,6 +215,25 @@ class StateDifferTest {
         assertTrue(events.isEmpty())
     }
 
+    @Test
+    fun `should handle offline catchup (Queued to Completed transition)`() {
+        val oldRun = createRun(id = 1, status = GitHubStatus.QUEUED)
+
+        val newRun = createRun(
+            id = 1,
+            status = GitHubStatus.COMPLETED,
+            conclusion = GitHubConclusion.SUCCESS,
+            runStartedAt = now.minus(1.minutes),
+            updatedAt = now
+        )
+
+        val events = differ.diff(mapOf(oldRun.id to oldRun), listOf(newRun))
+
+        assertEquals(2, events.size)
+        assertIs<RunStarted>(events[0])
+        assertIs<RunCompleted>(events[1])
+    }
+
     private fun createRun(
         id: Long,
         status: GitHubStatus,

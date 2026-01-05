@@ -14,6 +14,9 @@ It polls GitHub API, detects state changes using a smart diffing algorithm, and 
 - **Smart Diffing**: Detects granular state changes (Run queued -> started, Step in_progress -> completed).
 - **State Persistence**: Saves the last known state to `~/.gh-monitor/` using **atomic file operations**. You can restart the tool, and it will pick up exactly where it left off, reporting events that happened while it was down.
 - **Resilient**: Graceful error handling for network issues and API rate limits.
+- **Filtering**: Filter events by branch, type (Run, Job, Step), status, or conclusion directly from the CLI.
+- **Notifications**: Built-in support for desktop notifications (Linux/macOS) via `--notify`.
+- **Hooks**: Execute custom shell commands on every event with `--hook`, supporting integration with other tools.
 - **Clean Output**: Structured, ANSI-colored console output for maximum readability.
 
 ## 🛠 Tech Stack & Architecture
@@ -60,6 +63,32 @@ Run the tool using the generated script. You must provide the repository path (`
 
 ```bash
 ./build/install/gh-monitor/bin/gh-monitor --repo HaitoKirosi/jb-CI-CD --token ghp_...
+```
+
+To enable JSON logging (ndjson format):
+
+```bash
+./build/install/gh-monitor/bin/gh-monitor --repo owner/repo --token token --json-log events.json
+```
+
+### Advanced Usage
+
+**Filtering:**
+Only show failed runs on the main branch:
+```bash
+... --branch-pattern "^main$" --conclusion failure --event-type Run
+```
+
+**Desktop Notifications:**
+Get a system notification when an event occurs:
+```bash
+... --notify
+```
+
+**Shell Hooks:**
+Execute a script when an event occurs (Env vars `GH_EVENT_TYPE`, `GH_RUN_ID`, `GH_STATUS` etc. are provided):
+```bash
+... --hook "./notify-slack.sh"
 ```
 
 ### Output Preview
